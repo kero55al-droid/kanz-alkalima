@@ -22,11 +22,11 @@ function home(){
   var v=LS.get('verse',{}),c=LS.get('chars',{}),rr=LS.get('run',null),t=rr?rr.pos:0,tot=rr?rr.ids.length:(window.RUN_SIZE||15);if(rr&&t>=tot){t=0}
   var vs=VERSES.filter(function(x){return v[vk(x)]}).length,cs=Object.keys(c).length;
   var n=el('<div><h1>💎 '+APP.name+'</h1><p class="sub">اختار لعبة وابدأ</p><div class="menu">'+
-   '<button class="big c1" id="g1"><span class="ic">🗺️</span><span>كنز الكتاب<small>مرحلة '+(t+1)+' من '+tot+'</small></span></button>'+
+   '<button class="big c1" id="g1"><span class="ic">🗺️</span><span>كنز الكتاب<small>أحسن نتيجة: '+bestScore()+' ⭐</small></span></button>'+
    '<button class="big c2" id="g2"><span class="ic">📖</span><span>حفظ الآية<small>'+vs+' من '+VERSES.length+' آية</small></span></button>'+
    '<button class="big c3" id="g3"><span class="ic">🕵️</span><span>مين أنا؟<small>'+cs+' من '+CHARS.length+' شخصية</small></span></button>'+
    '</div></div>');
-  n.querySelector('#g1').onclick=function(){go(treasure)};
+  n.querySelector('#g1').onclick=function(){go(startJourney)};
   n.querySelector('#g2').onclick=function(){go(verseList)};
   n.querySelector('#g3').onclick=function(){go(who)};
   show(n);
@@ -34,7 +34,8 @@ function home(){
 
 /* ---------- كنز الكتاب ---------- */
 var BANK=QUESTIONS.concat(window.QUESTIONS2||[]);
-var RUN=window.RUN_SIZE||15;
+var RUN=window.RUN_SIZE||15,LIVES=window.LIVES||3,P_OK=window.PTS_CORRECT||10,P_HEART=window.PTS_PER_HEART||10,P_PERFECT=window.PTS_PERFECT||50;
+var cur=null; /* الرحلة الحالية: في الذاكرة بس، لو الطفل خرج تبدأ رحلة جديدة */
 function newRun(){
   var seen=LS.get('seen',[]);
   var all=BANK.map(function(q){return q.q});
@@ -42,46 +43,59 @@ function newRun(){
   var pick;
   if(unseen.length>=RUN){pick=shuffle(unseen).slice(0,RUN)}
   else{
-    pick=shuffle(unseen);seen=[];
+    pick=shuffle(unseen);LS.set('seen',[]);
     var rest=shuffle(all.filter(function(t){return pick.indexOf(t)<0}));
     pick=pick.concat(rest.slice(0,RUN-pick.length));
-    seen=pick.slice();
   }
-  seen=seen.concat(pick.filter(function(t){return seen.indexOf(t)<0}));
-  LS.set('seen',seen);
-  var run={ids:pick,pos:0};LS.set('run',run);return run;
+  return {ids:pick,pos:0,lives:LIVES,score:0,wrongs:0};
 }
-function getRun(){
-  var r=LS.get('run',null);
-  if(!r||!r.ids||!r.ids.length)return newRun();
-  /* لو المحتوى اتعدل ومفيش سؤال بنفس النص، ابدأ رحلة جديدة */
-  var ok=r.ids.every(function(t){return BANK.some(function(q){return q.q===t})});
-  return ok?r:newRun();
-}
+function startJourney(){cur=newRun();treasure()}
+function hearts(n){var s='';for(var k=0;k<LIVES;k++)s+=k<n?'❤️':'🖤';return s}
+function markSeen(t){var s=LS.get('seen',[]);if(s.indexOf(t)<0){s.push(t);LS.set('seen',s)}}
+function bestScore(){return LS.get('best',0)}
 function treasure(){
-  var run=getRun(),i=run.pos;
-  if(i>=run.ids.length)return treasureEnd();
+  if(!cur)return startJourney();
+  var run=cur,i=run.pos;
+  if(i>=run.ids.length)return treasureEnd(true);
   var q=BANK.filter(function(x){return x.q===run.ids[i]})[0];
-  var wrong=0;
+  markSeen(q.q);
   var dots='';for(var k=0;k<run.ids.length;k++)dots+='<div class="dot '+(k<i?'done':k==i?'now':'')+'">'+(k<i?'✓':'')+'</div>';
   var opts=shuffle([q.a].concat(q.w));
-  var n=el('<div>'+topbar()+'<div class="path">'+dots+'</div><div class="card"><div class="q">'+esc(q.q)+'</div></div><div class="opts"></div><div id="fb"></div></div>');
-  n.querySelector('#bk').onclick=home;
-  var box=n.querySelector('.opts');
-  opts.forEach(function(o){var b=el('<button class="opt">'+esc(o)+'</button>');
+  var n=el('<div>'+topbar()+'<div class="hud"><span>'+hearts(run.lives)+'</span><span>⭐ '+run.score+'</span></div><div class="path">'+dots+'</div><div class="card"><div class="q">'+esc(q.q)+'</div></div><div class="opts"></div><div id="fb"></div></div>');
+  n.querySelector('#bk').onclick=function(){cur=null;home()};
+  var box=n.querySelector('.opts'),btns=[];
+  opts.forEach(function(o){var b=el('<button class="opt">'+esc(o)+'</button>');btns.push(b);
     b.onclick=function(){
       if(box.dataset.done)return;
-      if(o===q.a){box.dataset.done=1;b.classList.add('ok');run.pos=i+1;LS.set('run',run);
-        n.querySelector('#fb').innerHTML='<div class="ref">برافو! 🎉 المرجع: '+fmtRef(q.r)+'</div><button class="next">'+(i+1>=run.ids.length?'افتح الكنز 💎':'المرحلة اللي بعدها ←')+'</button>';
-        n.querySelector('.next').onclick=function(){go(treasure)};
-      }else{wrong++;b.classList.add('no','shake');b.disabled=true;}
+      box.dataset.done=1;
+      var right=(o===q.a);
+      btns.forEach(function(x){if(x.textContent===q.a)x.classList.add('ok')});
+      if(right){run.score+=P_OK;}
+      else{b.classList.add('bad','shake');run.lives--;run.wrongs++;}
+      run.pos=i+1;
+      n.querySelector('.hud').innerHTML='<span>'+hearts(run.lives)+'</span><span>⭐ '+run.score+'</span>';
+      var last=run.pos>=run.ids.length,dead=run.lives<=0;
+      n.querySelector('#fb').innerHTML='<div class="ref">'+(right?'برافو! 🎉 +'+P_OK:'غلط 💔 الصح: '+esc(q.a))+' &nbsp;|&nbsp; المرجع: '+fmtRef(q.r)+'</div><button class="next">'+(dead?'كمّل':last?'افتح الكنز 💎':'المرحلة اللي بعدها ←')+'</button>';
+      n.querySelector('.next').onclick=function(){go(function(){dead?gameOver():last?treasureEnd(true):treasure()})};
     };box.appendChild(b)});
   show(n);
 }
-function treasureEnd(){
-  var n=el('<div>'+topbar()+'<div class="bigemoji">💎👑</div><h1>فتحت الكنز!</h1><p class="sub">خلّصت الرحلة. الرحلة الجاية أسئلتها جديدة!</p><button class="next" id="again">رحلة جديدة 🗺️</button></div>');
-  n.querySelector('#bk').onclick=home;
-  n.querySelector('#again').onclick=function(){newRun();go(treasure)};
+function saveBest(sc){var b=bestScore();if(sc>b){LS.set('best',sc);return true}return false}
+function gameOver(){
+  var run=cur,isNew=saveBest(run.score);
+  var n=el('<div>'+topbar()+'<div class="bigemoji">💔</div><h1>خلصت القلوب!</h1><p class="sub">وصلت للمرحلة '+run.pos+' من '+run.ids.length+'<br>نقطك: <b>'+run.score+'</b> ⭐'+(isNew?'<br>🏆 رقم قياسي جديد!':'<br>أحسن نتيجة: '+bestScore())+'</p><p class="sub" style="opacity:.7">جرّب تاني وهتلاقي أسئلة جديدة</p><button class="next" id="hm">الرئيسية</button></div>');
+  n.querySelector('#bk').onclick=function(){cur=null;home()};
+  var t=setTimeout(function(){cur=null;home()},6000);
+  n.querySelector('#hm').onclick=function(){clearTimeout(t);cur=null;home()};
+  show(n);
+}
+function treasureEnd(win){
+  var run=cur;if(!run){return home()}
+  var bonus=run.lives*P_HEART,perfect=run.wrongs===0?P_PERFECT:0,total=run.score+bonus+perfect;
+  var isNew=saveBest(total);
+  var n=el('<div>'+topbar()+'<div class="bigemoji">💎👑</div><h1>فتحت الكنز!</h1><div class="card center" style="line-height:2"><div>إجابات صح: '+run.score+'</div><div>قلوب باقية '+hearts(run.lives)+': +'+bonus+'</div>'+(perfect?'<div>بدون أي غلطة 🌟: +'+perfect+'</div>':'')+'<div style="font-size:26px;font-weight:800">المجموع: '+total+' ⭐</div></div><p class="sub">'+(isNew?'🏆 رقم قياسي جديد!':'أحسن نتيجة: '+bestScore())+'</p><button class="next" id="again">رحلة جديدة 🗺️</button></div>');
+  n.querySelector('#bk').onclick=function(){cur=null;home()};
+  n.querySelector('#again').onclick=function(){go(startJourney)};
   show(n);
 }
 
@@ -185,10 +199,10 @@ function norm(s){
 function accepted(c){return [c.n].concat(c.alt||[]).map(norm)}
 function who(){
   var st=LS.get('chars',{});
-  var i=-1;for(var k=0;k<CHARS.length;k++){if(st[k]==null){i=k;break}}
+  var left=[];for(var k=0;k<CHARS.length;k++){if(st[k]==null)left.push(k)}var i=left.length?left[Math.floor(Math.random()*left.length)]:-1;
   if(i<0)return whoEnd();
   var c=CHARS[i],shown=1,done=false,ok=accepted(c);
-  var n=el('<div>'+topbar()+'<p class="sub" style="margin-bottom:6px">شخصية '+(i+1)+' من '+CHARS.length+'</p><div class="pts" id="pts"></div><div id="hs"></div><div id="acts"></div><div id="ans"></div><div id="fb"></div></div>');
+  var n=el('<div>'+topbar()+'<p class="sub" style="margin-bottom:6px">باقي '+left.length+' من '+CHARS.length+' شخصية</p><div class="pts" id="pts"></div><div id="hs"></div><div id="acts"></div><div id="ans"></div><div id="fb"></div></div>');
   n.querySelector('#bk').onclick=home;
   var hs=n.querySelector('#hs'),acts=n.querySelector('#acts'),ans=n.querySelector('#ans');
   function pts(){return Math.max(1,6-shown)}
