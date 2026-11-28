@@ -23,8 +23,8 @@ h1{font-size:34px;margin:8px 0 4px;text-align:center;color:#ffd75e}
 .opt.no{background:#e4e4e4;color:#999;text-decoration:line-through}
 .shake{animation:sh .35s}
 @keyframes sh{20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
-.path{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:0 0 12px}
-.dot{width:20px;height:20px;border-radius:50%;background:rgba(255,255,255,.25);font-size:11px;display:flex;align-items:center;justify-content:center}
+.path{display:flex;gap:4px;justify-content:center;flex-wrap:wrap;margin:0 0 12px}
+.dot{width:19px;height:19px;border-radius:50%;background:rgba(255,255,255,.25);font-size:11px;display:flex;align-items:center;justify-content:center}
 .dot.done{background:#ffd75e;color:#14305c}.dot.now{background:#fff;color:#14305c;transform:scale(1.25)}
 .ref{text-align:center;font-size:15px;opacity:.75;margin-top:8px}
 .next{border:0;border-radius:18px;padding:16px;width:100%;font:inherit;font-size:22px;font-weight:700;background:#ffd75e;color:#14305c;box-shadow:0 5px 0 rgba(0,0,0,.25);margin-top:6px}
@@ -51,3 +51,5 @@ h1{font-size:34px;margin:8px 0 4px;text-align:center;color:#ffd75e}
 .inp{width:100%;font:inherit;font-size:18px;padding:12px;border-radius:14px;border:2px solid #c9d6ee;margin-bottom:10px;color:#14305c;direction:rtl;-webkit-user-select:text;user-select:text}
 .today{background:#fff8dc;border:3px solid #ffd75e}
 .pts{text-align:center;margin-bottom:8px;font-size:18px}
+.hud{display:flex;justify-content:space-between;align-items:center;font-size:22px;font-weight:800;margin-bottom:10px}
+.opt.bad{background:#ff6b6b;color:#fff;text-decoration:none}
