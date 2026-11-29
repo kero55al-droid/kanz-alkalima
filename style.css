@@ -102,3 +102,9 @@ body.wide #app{max-width:1280px}
 @media(min-width:900px){.mb{min-height:150px;font-size:44px}.mstat{font-size:30px}.mpad{gap:16px}}
 @media(max-width:480px){.mpad[data-n="9"] .mb,.mpad[data-n="10"] .mb{min-height:74px}}
 @media(max-height:860px){.big{padding:11px 16px}.big .ic{font-size:32px}.menu{gap:10px}h1{font-size:30px}.sub{margin-bottom:12px}}
+
+.srch{display:flex;gap:8px;margin-bottom:12px}.srch .inp{margin:0;flex:1}
+.sbtn{border:0;border-radius:14px;background:#ffd75e;font-size:22px;padding:0 16px}
+.vb.mine{border:3px solid #ffd75e;background:#fff8dc}
+.myrow{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;font-weight:700;font-size:20px}
+.del{border:0;background:#ffe1e1;color:#b00020;border-radius:12px;padding:8px 14px;font:inherit;font-size:16px;font-weight:700}
