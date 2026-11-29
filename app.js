@@ -26,7 +26,9 @@ function home(){
    '<button class="big c2" id="g2"><span class="ic">📖</span><span>حفظ الآية<small>'+vs+' من '+VERSES.length+' آية</small></span></button>'+
    '<button class="big c3" id="g3"><span class="ic">🕵️</span><span>مين أنا؟<small>خمّن الشخصية من التلميحات</small></span></button>'+
    '<button class="big c4" id="g4"><span class="ic">⚔️</span><span>المعركة<small>فريق ضد فريق على شاشة واحدة</small></span></button>'+
+   '<button class="big c5" id="g5"><span class="ic">🎨</span><span>ذاكرة الألوان<small>أحسن مستوى: '+LS.get('mbest',0)+'</small></span></button>'+
    '</div></div>');
+  n.querySelector('#g5').onclick=function(){go(window.memory)};
   n.querySelector('#g4').onclick=function(){go(window.battle)};
   n.querySelector('#g1').onclick=function(){go(startJourney)};
   n.querySelector('#g2').onclick=function(){go(verseList)};
@@ -246,7 +248,7 @@ function who(){
   show(n);
 }
 
-window.KK={BANK:BANK,shuffle:shuffle,el:el,esc:esc,show:show,fmtRef:fmtRef,home:home};
+window.KK={LS:LS,BANK:BANK,shuffle:shuffle,el:el,esc:esc,show:show,fmtRef:fmtRef,home:home};
 home();
 if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}
 })();
