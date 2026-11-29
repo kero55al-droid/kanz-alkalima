@@ -123,26 +123,21 @@ function verseList(){
   var g='';VERSES.forEach(function(v,i){g+='<button class="vb" data-i="'+i+'"><span>'+(st[vk(v)]?stars(st[vk(v)]):'')+'</span>'+verseRef(v)+'</button>'});
   var td=todayVerse();
   var tdh=td?'<div class="card today"><div class="center" style="font-weight:700;font-size:20px">⭐ آية النهاردة</div><div class="center ref" style="font-size:20px;opacity:1;margin:6px 0 10px">'+refHtml(td)+(st[td.key]?' &nbsp; <span style="color:#e8a500">'+stars(st[td.key])+'</span>':'')+'</div><button class="next" id="td" style="margin-top:0">احفظها ▶</button></div>':'';
-  var n=el('<div>'+topbar()+'<h1 style="font-size:28px">📖 حفظ الآية</h1>'+tdh+'<button class="next" id="rnd" style="margin:0 0 14px">🎲 آية جديدة</button><p class="sub">أو اختار آية</p><div class="grid">'+g+'</div><button class="reset" id="srv">🔒 للخدام</button><button class="reset" id="rs" style="margin-top:6px">مسح النجوم</button></div>');
+  var n=el('<div>'+topbar()+'<button class="ghost" id="add">➕ أضف آية</button><h1 style="font-size:28px">📖 حفظ الآية</h1>'+tdh+'<button class="next" id="rnd" style="margin:0 0 14px">🎲 آية جديدة</button><p class="sub">أو اختار آية</p><div class="grid">'+g+'</div><button class="reset" id="rs" style="margin-top:6px">مسح النجوم</button></div>');
   n.querySelector('#bk').onclick=home;
   n.querySelector('#rs').onclick=function(){if(confirm('تمسح كل النجوم؟')){LS.set('verse',{});verseList()}};
-  n.querySelector('#srv').onclick=function(){go(servant)};
+  n.querySelector('#add').onclick=function(){go(addVerse)};
   n.querySelector('#rnd').onclick=function(){var v=randomVerse();go(function(){verseIntro(v)})};
   if(td)n.querySelector('#td').onclick=function(){go(function(){verseIntro(td)})};
   Array.prototype.forEach.call(n.querySelectorAll('.vb'),function(b){b.onclick=function(){var v=VERSES[+b.dataset.i];go(function(){verseIntro(v)})}});
   show(n);
 }
-function servant(){
-  var pass=window.SERVANT_PASSCODE||'0000';
-  var n=el('<div>'+topbar()+'<h1 style="font-size:26px">🔒 للخدام</h1><div class="card" id="box"><p class="center" style="margin-top:0">اكتب كلمة السر</p><input id="pw" type="password" inputmode="numeric" class="inp" placeholder="••••"><button class="next" id="ok">دخول</button></div></div>');
+function addVerse(){
+  var m=LS.get('mine',null)||{text:'',ref:''};
+  var n=el('<div>'+topbar()+'<h1 style="font-size:26px">➕ أضف آية</h1><div class="card"><p class="center" style="margin-top:0;font-weight:700">آية النهاردة (بتتحفظ على الجهاز ده)</p><textarea id="tx" class="inp" rows="4" placeholder="نص الآية">'+esc(m.text||'')+'</textarea><input id="rf" class="inp" placeholder="المرجع، مثال: يوحنا 3:16" value="'+esc(m.ref||'')+'"><button class="next" id="sv">حفظ</button>'+(m.text?'<button class="ghost" id="cl" style="margin-top:10px;color:#14305c;border-color:#14305c">مسح الآية</button>':'')+'</div></div>');
   n.querySelector('#bk').onclick=verseList;
-  n.querySelector('#ok').onclick=function(){
-    if(n.querySelector('#pw').value!==pass){var p=n.querySelector('#pw');p.classList.add('shake');setTimeout(function(){p.classList.remove('shake')},400);return}
-    var m=LS.get('mine',{text:'',ref:''});
-    n.querySelector('#box').innerHTML='<p class="center" style="margin-top:0;font-weight:700">آية النهاردة (على الجهاز ده بس)</p><textarea id="tx" class="inp" rows="4" placeholder="نص الآية">'+esc(m.text||'')+'</textarea><input id="rf" class="inp" placeholder="المرجع، مثال: يوحنا 3:16" value="'+esc(m.ref||'')+'"><button class="next" id="sv">حفظ</button><button class="ghost" id="cl" style="margin-top:10px;color:#14305c;border-color:#14305c">مسح آية الجهاز</button><p class="center" style="font-size:13px;opacity:.7">عشان الآية تظهر عند كل الأطفال على أجهزتهم، ابعتها للي بيدير اللعبة وهو يحدّث الملف المشترك.</p>';
-    n.querySelector('#sv').onclick=function(){var t=n.querySelector('#tx').value.trim(),r=n.querySelector('#rf').value.trim();if(!t||!r){alert('اكتب النص والمرجع');return}LS.set('mine',{text:t,ref:r});verseList()};
-    n.querySelector('#cl').onclick=function(){LS.set('mine',null);verseList()};
-  };
+  n.querySelector('#sv').onclick=function(){var t=n.querySelector('#tx').value.trim(),r=n.querySelector('#rf').value.trim();if(!t||!r){alert('اكتب النص والمرجع');return}LS.set('mine',{text:t,ref:r});verseList()};
+  var c=n.querySelector('#cl');if(c)c.onclick=function(){LS.set('mine',null);verseList()};
   show(n);
 }
 function verseIntro(v){
