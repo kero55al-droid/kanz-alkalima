@@ -90,3 +90,15 @@ body.wide #app{max-width:1280px}
  .bmid .next{padding:16px;font-size:28px}.bmid .top{margin-bottom:8px}
  .bend .bigemoji{font-size:64px;margin:0}.bend h1{font-size:38px}.bend .ghost{margin-bottom:8px;padding:10px}
 }
+/* ذاكرة الألوان */
+.c5{background:#c9a6ff}
+.mem{max-width:760px;margin:0 auto;width:100%}
+.mstat{text-align:center;font-size:24px;font-weight:800;min-height:36px;margin-bottom:10px}
+.mpad{display:grid;grid-template-columns:repeat(var(--cols,3),1fr);gap:10px;margin-bottom:14px}
+.mb{border:0;border-radius:20px;min-height:84px;box-shadow:0 6px 0 rgba(0,0,0,.28);font-size:30px;opacity:.55;transition:transform .08s,opacity .08s,box-shadow .08s;padding:0}
+.mpad[data-state=input] .mb{opacity:1}
+.mb.lit{opacity:1;transform:scale(1.07);box-shadow:0 0 0 5px #fff,0 0 28px 8px rgba(255,255,255,.75)}
+.mb:active{transform:translateY(3px)}
+@media(min-width:900px){.mb{min-height:150px;font-size:44px}.mstat{font-size:30px}.mpad{gap:16px}}
+@media(max-width:480px){.mpad[data-n="9"] .mb,.mpad[data-n="10"] .mb{min-height:74px}}
+@media(max-height:860px){.big{padding:11px 16px}.big .ic{font-size:32px}.menu{gap:10px}h1{font-size:30px}.sub{margin-bottom:12px}}
