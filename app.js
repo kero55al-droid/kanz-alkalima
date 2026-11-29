@@ -105,41 +105,57 @@ function treasureEnd(win){
 
 /* ---------- حفظ الآية ---------- */
 function vk(v){return v.book+'|'+v.ch+'|'+v.v}
-function todayVerse(){
-  var m=LS.get('mine',null);
-  if(m&&m.text)return {text:m.text,ref:m.ref,custom:1,key:'today|'+m.ref+'|'+m.text.length};
-  var t=window.TODAY;
-  if(t&&t.text&&t.text.trim())return {text:t.text.trim(),ref:(t.ref||'').trim(),custom:1,key:'today|'+(t.ref||'')+'|'+t.text.length};
-  return null;
+function mineList(){
+  var m=LS.get('mine',null),l=LS.get('mylist',[]);
+  if(m&&m.text){l.push({text:m.text,ref:m.ref});LS.set('mylist',l);LS.set('mine',null)}
+  return l.map(function(x,i){return {text:x.text,ref:x.ref,custom:1,idx:i,key:'add|'+x.ref+'|'+x.text.length}});
 }
 function refHtml(v){return v.custom?fmtRef(v.ref||''):verseRef(v)}
 function keyOf(v){return v.custom?v.key:vk(v)}
+function allVerses(){return mineList().concat(VERSES)}
 function randomVerse(){
-  var seen=LS.get('seenV',[]);
-  var un=VERSES.filter(function(v){return seen.indexOf(vk(v))<0});
-  if(!un.length){seen=[];un=VERSES.slice()}
-  var v=shuffle(un)[0];seen.push(vk(v));LS.set('seenV',seen);return v;
+  var seen=LS.get('seenV',[]),all=allVerses();
+  var un=all.filter(function(v){return seen.indexOf(keyOf(v))<0});
+  if(!un.length){seen=[];un=all.slice()}
+  var v=shuffle(un)[0];seen.push(keyOf(v));LS.set('seenV',seen);return v;
 }
+function nrm(s){
+  s=String(s).replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g,'');
+  s=s.replace(/[\u0660-\u0669]/g,function(c){return c.charCodeAt(0)-0x660});
+  s=s.replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/ؤ/g,'و').replace(/ئ/g,'ي');
+  return s.replace(/[\s:：.\-–]+/g,function(m){return m.indexOf(':')>=0||m.indexOf('：')>=0?':':' '}).toLowerCase().trim();
+}
+function hay(v){return nrm(v.custom?v.ref+' '+v.text:v.book+' '+v.ch+':'+v.v+' '+v.text)}
 function verseList(){
   var st=LS.get('verse',{});
-  var g='';VERSES.forEach(function(v,i){g+='<button class="vb" data-i="'+i+'"><span>'+(st[vk(v)]?stars(st[vk(v)]):'')+'</span>'+verseRef(v)+'</button>'});
-  var td=todayVerse();
-  var tdh=td?'<div class="card today"><div class="center" style="font-weight:700;font-size:20px">⭐ آية النهاردة</div><div class="center ref" style="font-size:20px;opacity:1;margin:6px 0 10px">'+refHtml(td)+(st[td.key]?' &nbsp; <span style="color:#e8a500">'+stars(st[td.key])+'</span>':'')+'</div><button class="next" id="td" style="margin-top:0">احفظها ▶</button></div>':'';
-  var n=el('<div>'+topbar()+'<button class="ghost" id="add">➕ أضف آية</button><h1 style="font-size:28px">📖 حفظ الآية</h1>'+tdh+'<button class="next" id="rnd" style="margin:0 0 14px">🎲 آية جديدة</button><p class="sub">أو اختار آية</p><div class="grid">'+g+'</div><button class="reset" id="rs" style="margin-top:6px">مسح النجوم</button></div>');
+  var list=allVerses();
+  var n=el('<div>'+topbar()+'<button class="ghost" id="add">➕ أضف آية</button><h1 style="font-size:28px">📖 حفظ الآية</h1><div class="srch"><input id="q" class="inp" placeholder="🔍 دوّر بالشاهد أو بكلمة من الآية" autocomplete="off"><button class="sbtn" id="sb">🔍</button></div><button class="next" id="rnd" style="margin:0 0 14px">🎲 آية جديدة</button><div class="grid" id="gr"></div><button class="reset" id="rs" style="margin-top:6px">مسح النجوم</button></div>');
+  var gr=n.querySelector('#gr'),q=n.querySelector('#q');
+  function draw(){
+    var toks=nrm(q.value).split(' ').filter(Boolean),h='',c=0;
+    list.forEach(function(v,i){
+      var t=hay(v);if(toks.some(function(k){return t.indexOf(k)<0}))return;
+      c++;h+='<button class="vb'+(v.custom?' mine':'')+'" data-i="'+i+'"><span>'+(st[keyOf(v)]?stars(st[keyOf(v)]):'')+'</span>'+refHtml(v)+'</button>';
+    });
+    gr.innerHTML=h||'<p class="sub" style="grid-column:1/-1">مفيش آية بالشكل ده 🤔</p>';
+    Array.prototype.forEach.call(gr.querySelectorAll('.vb'),function(b){b.onclick=function(){var v=list[+b.dataset.i];go(function(){verseIntro(v)})}});
+  }
+  q.oninput=draw;n.querySelector('#sb').onclick=function(){draw();q.blur()};
+  q.onkeydown=function(e){if(e.key==='Enter'){draw();q.blur()}};
   n.querySelector('#bk').onclick=home;
   n.querySelector('#rs').onclick=function(){if(confirm('تمسح كل النجوم؟')){LS.set('verse',{});verseList()}};
   n.querySelector('#add').onclick=function(){go(addVerse)};
   n.querySelector('#rnd').onclick=function(){var v=randomVerse();go(function(){verseIntro(v)})};
-  if(td)n.querySelector('#td').onclick=function(){go(function(){verseIntro(td)})};
-  Array.prototype.forEach.call(n.querySelectorAll('.vb'),function(b){b.onclick=function(){var v=VERSES[+b.dataset.i];go(function(){verseIntro(v)})}});
-  show(n);
+  show(n);draw();
 }
 function addVerse(){
-  var m=LS.get('mine',null)||{text:'',ref:''};
-  var n=el('<div>'+topbar()+'<h1 style="font-size:26px">➕ أضف آية</h1><div class="card"><p class="center" style="margin-top:0;font-weight:700">آية النهاردة (بتتحفظ على الجهاز ده)</p><textarea id="tx" class="inp" rows="4" placeholder="نص الآية">'+esc(m.text||'')+'</textarea><input id="rf" class="inp" placeholder="المرجع، مثال: يوحنا 3:16" value="'+esc(m.ref||'')+'"><button class="next" id="sv">حفظ</button>'+(m.text?'<button class="ghost" id="cl" style="margin-top:10px;color:#14305c;border-color:#14305c">مسح الآية</button>':'')+'</div></div>');
+  var mine=mineList();
+  var h='<div>'+topbar()+'<h1 style="font-size:26px">➕ أضف آية</h1><div class="card"><p class="center" style="margin-top:0;font-weight:700">الآية بتتحفظ على الجهاز ده وتظهر فوق في قائمة الآيات</p><textarea id="tx" class="inp" rows="4" placeholder="نص الآية"></textarea><input id="rf" class="inp" placeholder="الشاهد، مثال: يوحنا 3:16"><button class="next" id="sv">حفظ</button></div>';
+  if(mine.length){h+='<p class="sub">آياتي</p>';mine.forEach(function(v,i){h+='<div class="card myrow"><span>'+refHtml(v)+'</span><button class="del" data-i="'+i+'">مسح</button></div>'})}
+  var n=el(h+'</div>');
   n.querySelector('#bk').onclick=verseList;
-  n.querySelector('#sv').onclick=function(){var t=n.querySelector('#tx').value.trim(),r=n.querySelector('#rf').value.trim();if(!t||!r){alert('اكتب النص والمرجع');return}LS.set('mine',{text:t,ref:r});verseList()};
-  var c=n.querySelector('#cl');if(c)c.onclick=function(){LS.set('mine',null);verseList()};
+  n.querySelector('#sv').onclick=function(){var t=n.querySelector('#tx').value.trim(),r=n.querySelector('#rf').value.trim();if(!t||!r){alert('اكتب النص والشاهد');return}var l=LS.get('mylist',[]);l.unshift({text:t,ref:r});LS.set('mylist',l);verseList()};
+  Array.prototype.forEach.call(n.querySelectorAll('.del'),function(b){b.onclick=function(){if(!confirm('تمسح الآية دي؟'))return;var l=LS.get('mylist',[]);l.splice(+b.dataset.i,1);LS.set('mylist',l);addVerse()}});
   show(n);
 }
 function verseIntro(v){
