@@ -25,7 +25,9 @@ function home(){
    '<button class="big c1" id="g1"><span class="ic">🗺️</span><span>كنز الكتاب<small>أحسن نتيجة: '+bestScore()+' ⭐</small></span></button>'+
    '<button class="big c2" id="g2"><span class="ic">📖</span><span>حفظ الآية<small>'+vs+' من '+VERSES.length+' آية</small></span></button>'+
    '<button class="big c3" id="g3"><span class="ic">🕵️</span><span>مين أنا؟<small>'+cs+' من '+CHARS.length+' شخصية</small></span></button>'+
+   '<button class="big c4" id="g4"><span class="ic">⚔️</span><span>المعركة<small>فريق ضد فريق على شاشة واحدة</small></span></button>'+
    '</div></div>');
+  n.querySelector('#g4').onclick=function(){go(window.battle)};
   n.querySelector('#g1').onclick=function(){go(startJourney)};
   n.querySelector('#g2').onclick=function(){go(verseList)};
   n.querySelector('#g3').onclick=function(){go(who)};
@@ -251,6 +253,7 @@ function whoEnd(){
   show(n);
 }
 
+window.KK={BANK:BANK,shuffle:shuffle,el:el,esc:esc,show:show,fmtRef:fmtRef,home:home};
 home();
 if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}
 })();
