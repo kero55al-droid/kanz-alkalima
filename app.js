@@ -19,12 +19,12 @@ function topbar(title,right){return '<div class="top"><button class="back" id="b
 
 /* ---------- الرئيسية ---------- */
 function home(){
-  var v=LS.get('verse',{}),c=LS.get('chars',{}),rr=LS.get('run',null),t=rr?rr.pos:0,tot=rr?rr.ids.length:(window.RUN_SIZE||15);if(rr&&t>=tot){t=0}
-  var vs=VERSES.filter(function(x){return v[vk(x)]}).length,cs=Object.keys(c).length;
+  var v=LS.get('verse',{}),rr=LS.get('run',null),t=rr?rr.pos:0,tot=rr?rr.ids.length:(window.RUN_SIZE||15);if(rr&&t>=tot){t=0}
+  var vs=VERSES.filter(function(x){return v[vk(x)]}).length;
   var n=el('<div><h1>💎 '+APP.name+'</h1><p class="sub">اختار لعبة وابدأ</p><div class="menu">'+
    '<button class="big c1" id="g1"><span class="ic">🗺️</span><span>كنز الكتاب<small>أحسن نتيجة: '+bestScore()+' ⭐</small></span></button>'+
    '<button class="big c2" id="g2"><span class="ic">📖</span><span>حفظ الآية<small>'+vs+' من '+VERSES.length+' آية</small></span></button>'+
-   '<button class="big c3" id="g3"><span class="ic">🕵️</span><span>مين أنا؟<small>'+cs+' من '+CHARS.length+' شخصية</small></span></button>'+
+   '<button class="big c3" id="g3"><span class="ic">🕵️</span><span>مين أنا؟<small>خمّن الشخصية من التلميحات</small></span></button>'+
    '<button class="big c4" id="g4"><span class="ic">⚔️</span><span>المعركة<small>فريق ضد فريق على شاشة واحدة</small></span></button>'+
    '</div></div>');
   n.querySelector('#g4').onclick=function(){go(window.battle)};
@@ -194,12 +194,18 @@ function norm(s){
   return s.split(' ').map(function(w){return w.length>3&&w.indexOf('ال')===0?w.slice(2):w}).join(' ');
 }
 function accepted(c){return [c.n].concat(c.alt||[]).map(norm)}
+var lastChar=null;
+function pickChar(){
+  var seen=LS.get('wseen',[]);
+  var left=[];for(var k=0;k<CHARS.length;k++){if(seen.indexOf(CHARS[k].n)<0)left.push(k)}
+  if(!left.length){seen=[];for(var k2=0;k2<CHARS.length;k2++)if(CHARS[k2].n!==lastChar)left.push(k2)}
+  var i=left[Math.floor(Math.random()*left.length)];
+  seen.push(CHARS[i].n);LS.set('wseen',seen);lastChar=CHARS[i].n;return i;
+}
 function who(){
-  var st=LS.get('chars',{});
-  var left=[];for(var k=0;k<CHARS.length;k++){if(st[k]==null)left.push(k)}var i=left.length?left[Math.floor(Math.random()*left.length)]:-1;
-  if(i<0)return whoEnd();
+  var i=pickChar();
   var c=CHARS[i],shown=1,done=false,ok=accepted(c);
-  var n=el('<div>'+topbar()+'<p class="sub" style="margin-bottom:6px">باقي '+left.length+' من '+CHARS.length+' شخصية</p><div class="pts" id="pts"></div><div id="hs"></div><div id="acts"></div><div id="ans"></div><div id="fb"></div></div>');
+  var n=el('<div>'+topbar()+'<div class="pts" id="pts"></div><div id="hs"></div><div id="acts"></div><div id="ans"></div><div id="fb"></div></div>');
   n.querySelector('#bk').onclick=home;
   var hs=n.querySelector('#hs'),acts=n.querySelector('#acts'),ans=n.querySelector('#ans');
   function pts(){return Math.max(1,6-shown)}
@@ -232,19 +238,11 @@ function who(){
   }
   function finish(p,win){
     done=true;
-    var s2=LS.get('chars',{});s2[i]=p;LS.set('chars',s2);
-    shown=c.h.length;draw();acts.innerHTML='';ans.innerHTML='';
+        shown=c.h.length;draw();acts.innerHTML='';ans.innerHTML='';
     n.querySelector('#fb').innerHTML='<div class="card center"><div style="font-size:22px;font-weight:700">'+(win?'برافو! 🎉':'الإجابة')+'</div><div style="font-size:30px;font-weight:800;margin:6px 0">'+esc(c.n)+'</div>'+(win?'<div class="stars" style="font-size:24px;color:#e8a500">+'+p+' نقطة ⭐</div>':'')+'</div><button class="next">الشخصية اللي بعدها ←</button>';
     n.querySelector('.next').onclick=function(){go(who)};
   }
   draw();
-  show(n);
-}
-function whoEnd(){
-  var st=LS.get('chars',{}),tot=0;Object.keys(st).forEach(function(k){tot+=st[k]});
-  var n=el('<div>'+topbar()+'<div class="bigemoji">🏆</div><h1>خلصت كل الشخصيات!</h1><p class="sub">النقاط: '+tot+' من '+(CHARS.length*5)+' ⭐</p><button class="next" id="again">العب تاني</button></div>');
-  n.querySelector('#bk').onclick=home;
-  n.querySelector('#again').onclick=function(){LS.set('chars',{});go(who)};
   show(n);
 }
 
