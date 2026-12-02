@@ -120,9 +120,11 @@ body.wide #app{max-width:1280px}
 .c7{background:#a5d8ff}
 .slot{display:inline-block;min-width:1.4em;border-bottom:4px solid #ffc83d;text-align:center}
 .opt.pick{background:#ffd75e}
-.ng{grid-template-columns:1fr 1fr 1fr}
-.ng .oc{font-size:30px;font-weight:800}
+.ng{grid-template-columns:repeat(4,1fr);gap:8px}
+.ng .oc{font-size:26px;font-weight:800;padding:12px 4px;min-height:62px}
 @media(max-height:860px){.menu{gap:6px}.big{padding:5px 14px}}
 .opt.pick.ok{background:#4cd27a;color:#fff}
 .opt.pick.bad{background:#ff6b6b;color:#fff}
-.tm{font-weight:800}.tm.low{color:#ff6b6b}
+.found{text-align:center;font-weight:800;font-size:18px;margin:6px 0 10px;color:#ffd75e}
+.opt.fd{color:#fff;box-shadow:none}
+.opt.f0{background:#4cd27a}.opt.f1{background:#4aa8ff}.opt.f2{background:#b57bff}.opt.f3{background:#ff8fb1}.opt.f4{background:#ff9a3d}
