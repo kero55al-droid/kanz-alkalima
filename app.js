@@ -28,7 +28,9 @@ function home(){
    '<button class="big c4" id="g4"><span class="ic">⚔️</span><span>المعركة<small>فريق ضد فريق على شاشة واحدة</small></span></button>'+
    '<button class="big c5" id="g5"><span class="ic">🎨</span><span>ذاكرة الألوان<small>أحسن مستوى: '+LS.get('mbest',0)+'</small></span></button>'+
    '<button class="big c6" id="g6"><span class="ic">🕵️‍♂️</span><span>مين الدخيل؟<small>أحسن نتيجة: '+LS.get('obest',0)+' ⭐</small></span></button>'+
+   '<button class="big c7" id="g7"><span class="ic">🔢</span><span>لعبة الأرقام<small>أحسن نتيجة: '+LS.get('nbest',0)+' ⭐</small></span></button>'+
    '</div></div>');
+  n.querySelector('#g7').onclick=function(){go(window.numgame)};
   n.querySelector('#g6').onclick=function(){go(window.oddgame)};
   n.querySelector('#g5').onclick=function(){go(window.memory)};
   n.querySelector('#g4').onclick=function(){go(window.battle)};
