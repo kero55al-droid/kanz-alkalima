@@ -115,3 +115,11 @@ body.wide #app{max-width:1280px}
 .oc{font-size:22px;padding:22px 10px;min-height:84px}
 @media(min-width:900px){.oq{font-size:36px}.oc{font-size:32px;padding:34px 12px;min-height:130px}.og{gap:16px}.odd .bref{font-size:22px}}
 @media(max-height:860px){.big{padding:7px 14px;font-size:19px;gap:10px;border-radius:18px}.big .ic{font-size:28px}.big small{font-size:12px}.menu{gap:8px}h1{font-size:26px;margin:4px 0}.sub{margin-bottom:8px;font-size:14px}#app{padding-top:10px}}
+
+/* لعبة الأرقام */
+.c7{background:#a5d8ff}
+.slot{display:inline-block;min-width:1.4em;border-bottom:4px solid #ffc83d;text-align:center}
+.opt.pick{background:#ffd75e}
+.ng{grid-template-columns:1fr 1fr 1fr}
+.ng .oc{font-size:30px;font-weight:800}
+@media(max-height:860px){.menu{gap:6px}.big{padding:5px 14px}}
