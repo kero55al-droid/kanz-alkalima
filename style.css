@@ -123,3 +123,6 @@ body.wide #app{max-width:1280px}
 .ng{grid-template-columns:1fr 1fr 1fr}
 .ng .oc{font-size:30px;font-weight:800}
 @media(max-height:860px){.menu{gap:6px}.big{padding:5px 14px}}
+.opt.pick.ok{background:#4cd27a;color:#fff}
+.opt.pick.bad{background:#ff6b6b;color:#fff}
+.tm{font-weight:800}.tm.low{color:#ff6b6b}
