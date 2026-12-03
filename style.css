@@ -128,3 +128,15 @@ body.wide #app{max-width:1280px}
 .found{text-align:center;font-weight:800;font-size:18px;margin:6px 0 10px;color:#ffd75e}
 .opt.fd{color:#fff;box-shadow:none}
 .opt.f0{background:#4cd27a}.opt.f1{background:#4aa8ff}.opt.f2{background:#b57bff}.opt.f3{background:#ff8fb1}.opt.f4{background:#ff9a3d}
+/* الصفحة الرئيسية: زراير كبيرة في عمودين */
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.menu .big{flex-direction:column;justify-content:center;text-align:center;gap:6px;padding:12px 8px;min-height:132px;font-size:21px;border-radius:22px;line-height:1.25}
+.menu .big .ic{font-size:50px;line-height:1}
+.menu .big small{font-size:12.5px;margin-top:3px;line-height:1.3}
+.menu .big:last-child{grid-column:1/-1;min-height:104px}
+@media(max-height:700px){.menu .big{min-height:110px}.menu .big .ic{font-size:40px}.menu .big:last-child{min-height:90px}}
+@media(min-width:900px){.menu .big{min-height:150px;font-size:26px}.menu .big .ic{font-size:60px}.menu .big small{font-size:15px}}
+.menu .big .art{display:block;width:100%}
+.menu .big .art svg{display:block;margin:0 auto;width:100%;max-width:130px;height:62px}
+.menu .big:last-child .art svg{max-width:150px}
+@media(min-width:900px){.menu .big .art svg{max-width:170px;height:84px}}
