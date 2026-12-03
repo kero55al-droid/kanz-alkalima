@@ -11,7 +11,8 @@ function fmtRef(r){var m=r.match(/^(.*?)\s*(\d+\s*[:\-–\d\s]*\d|\d+)\s*$/);
   var m2=r.match(/^((?:\d\s)?\D+?)\s+(\d[\d:\s\-–]*)$/);
   if(m2)return esc(m2[1])+' '+nums(m2[2].replace(/\s+/g,''));
   return esc(r)}
-function verseRef(v){return esc(v.book)+' '+nums(v.ch+':'+v.v)}
+function arD(s){return String(s).replace(/\d/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.charAt(d)})}
+function verseRef(v){return esc(v.book)+' '+nums(arD(v.ch+':'+v.v))}
 function stars(n){return '★'.repeat(n)+'☆'.repeat(3-n)}
 function go(fn){window.scrollTo(0,0);fn()}
 function show(node){$app.innerHTML='';$app.appendChild(node)}
